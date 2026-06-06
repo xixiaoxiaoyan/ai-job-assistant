@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 求职知识库问答助手</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-left">
+                <div class="logo">AI Job Assistant</div>
+                <div class="subtitle">AI 求职知识库问答助手 — 基于 RAG 检索的智能求职分析 Demo</div>
+            </div>
+            <div class="rag-flow">
+                <span class="rag-step">用户提问</span>
+                <span class="rag-arrow">→</span>
+                <span class="rag-step">检索知识库</span>
+                <span class="rag-arrow">→</span>
+                <span class="rag-step">生成回答</span>
+                <span class="rag-arrow">→</span>
+                <span class="rag-step">输出建议</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体三栏布局 -->
+    <main class="main">
+        <!-- 左侧：知识库 -->
+        <aside class="sidebar-left">
+            <h2 class="section-title">知识库管理</h2>
+            <div class="kb-list">
+                <div class="kb-card active" data-kb="resume">
+                    <div class="kb-row-top">
+                        <div class="kb-icon">📄</div>
+                        <div class="kb-info">
+                            <div class="kb-name">我的简历信息</div>
+                            <div class="kb-desc">核心能力、项目经验</div>
+                        </div>
+                    </div>
+                    <div class="kb-row-meta">
+                        <span class="kb-meta"><span class="kb-meta-dot green"></span>已解析</span>
+                        <span class="kb-meta">8 chunks</span>
+                        <span class="kb-meta">2026-06-03</span>
+                        <span class="kb-meta kb-hit" id="hit-resume">命中 0 次</span>
+                    </div>
+                </div>
+                <div class="kb-card" data-kb="jd">
+                    <div class="kb-row-top">
+                        <div class="kb-icon">📋</div>
+                        <div class="kb-info">
+                            <div class="kb-name">AI产品助理岗位JD</div>
+                            <div class="kb-desc">岗位职责、任职要求</div>
+                        </div>
+                    </div>
+                    <div class="kb-row-meta">
+                        <span class="kb-meta"><span class="kb-meta-dot green"></span>已解析</span>
+                        <span class="kb-meta">6 chunks</span>
+                        <span class="kb-meta">2026-06-03</span>
+                        <span class="kb-meta kb-hit" id="hit-jd">命中 0 次</span>
+                    </div>
+                </div>
+                <div class="kb-card" data-kb="basics">
+                    <div class="kb-row-top">
+                        <div class="kb-icon">📚</div>
+                        <div class="kb-info">
+                            <div class="kb-name">AI产品基础知识</div>
+                            <div class="kb-desc">LLM、RAG、Prompt、Agent</div>
+                        </div>
+                    </div>
+                    <div class="kb-row-meta">
+                        <span class="kb-meta"><span class="kb-meta-dot green"></span>已解析</span>
+                        <span class="kb-meta">5 chunks</span>
+                        <span class="kb-meta">2026-06-03</span>
+                        <span class="kb-meta kb-hit" id="hit-basics">命中 0 次</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kb-detail" id="kbDetail">
+                <h3 id="kbDetailTitle">我的简历信息</h3>
+                <div id="kbDetailContent"></div>
+            </div>
+        </aside>
+
+        <!-- 中间：聊天区 -->
+        <section class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-msg">
+                    <div class="welcome-icon">🤖</div>
+                    <h3>AI 求职知识库问答助手</h3>
+                    <p>我是你的求职分析助手，已加载你的简历、岗位JD和AI产品基础知识。点击下方快捷问题，或输入你的问题开始对话。</p>
+                </div>
+            </div>
+
+            <!-- 快捷问题 -->
+            <div class="quick-questions" id="quickQuestions">
+                <button class="q-btn" data-q="suitable">根据我的简历，我适合AI产品助理吗？</button>
+                <button class="q-btn" data-q="key-ability">这个岗位最看重哪些能力？</button>
+                <button class="q-btn" data-q="gap">我还缺哪些能力？</button>
+                <button class="q-btn" data-q="hr-talk">帮我生成HR沟通话术</button>
+                <button class="q-btn" data-q="portfolio">我应该准备什么作品集？</button>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="输入你的求职问题..." />
+                <button class="send-btn" id="sendBtn">发送</button>
+            </div>
+        </section>
+
+        <!-- 右侧：分析面板 -->
+        <aside class="sidebar-right">
+            <h2 class="section-title">岗位匹配分析</h2>
+            <div class="analysis-card">
+                <h3>匹配能力</h3>
+                <div class="match-items">
+                    <div class="match-item">
+                        <span class="match-label">AI工具使用</span>
+                        <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+                        <span class="match-pct">90%</span>
+                    </div>
+                    <div class="match-item">
+                        <span class="match-label">需求梳理与文档</span>
+                        <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+                        <span class="match-pct">75%</span>
+                    </div>
+                    <div class="match-item">
+                        <span class="match-label">项目协调执行</span>
+                        <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+                        <span class="match-pct">70%</span>
+                    </div>
+                    <div class="match-item">
+                        <span class="match-label">AI基础知识</span>
+                        <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+                        <span class="match-pct">65%</span>
+                    </div>
+                    <div class="match-item">
+                        <span class="match-label">内容运营经验</span>
+                        <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+                        <span class="match-pct">80%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <h3>能力缺口</h3>
+                <div class="gap-list">
+                    <div class="gap-item high">
+                        <span class="gap-level">高</span>
+                        <span>PRD / 原型设计经验</span>
+                    </div>
+                    <div class="gap-item high">
+                        <span class="gap-level">高</span>
+                        <span>AI Agent 产品设计实操</span>
+                    </div>
+                    <div class="gap-item medium">
+                        <span class="gap-level">中</span>
+                        <span>RAG / Prompt 工程实践</span>
+                    </div>
+                    <div class="gap-item medium">
+                        <span class="gap-level">中</span>
+                        <span>Coze / Dify 平台实操</span>
+                    </div>
+                    <div class="gap-item low">
+                        <span class="gap-level">低</span>
+                        <span>需求评审与跨团队协调</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <h3>建议作品集</h3>
+                <div class="portfolio-list">
+                    <div class="portfolio-item">
+                        <div class="portfolio-num">01</div>
+                        <div>
+                            <div class="portfolio-title">AI 知识库问答 Demo</div>
+                            <div class="portfolio-desc">本页面 — RAG流程展示</div>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <div class="portfolio-num">02</div>
+                        <div>
+                            <div class="portfolio-title">Prompt 工程案例集</div>
+                            <div class="portfolio-desc">展示提示词优化过程</div>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <div class="portfolio-num">03</div>
+                        <div>
+                            <div class="portfolio-title">AI Agent 流程设计</div>
+                            <div class="portfolio-desc">Workflow 拆解文档</div>
+                        </div>
+                    </div>
+                    <div class="portfolio-item">
+                        <div class="portfolio-num">04</div>
+                        <div>
+                            <div class="portfolio-title">竞品分析报告</div>
+                            <div class="portfolio-desc">AI产品竞品对比文档</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <h3>补强优先级</h3>
+                <div class="priority-list">
+                    <div class="priority-item p0">
+                        <span class="priority-badge p0">P0</span>
+                        <div class="priority-body">
+                            <div class="priority-title">PRD / 原型设计</div>
+                            <div class="priority-desc">输出 AI 知识库问答助手 PRD 和 5 页原型</div>
+                        </div>
+                    </div>
+                    <div class="priority-item p0">
+                        <span class="priority-badge p0">P0</span>
+                        <div class="priority-body">
+                            <div class="priority-title">Coze / Dify 实操</div>
+                            <div class="priority-desc">搭建真实知识库问答机器人并截图</div>
+                        </div>
+                    </div>
+                    <div class="priority-item p1">
+                        <span class="priority-badge p1">P1</span>
+                        <div class="priority-body">
+                            <div class="priority-title">RAG / Prompt 工程</div>
+                            <div class="priority-desc">准备 3 个 Prompt 优化案例</div>
+                        </div>
+                    </div>
+                    <div class="priority-item p1">
+                        <span class="priority-badge p1">P1</span>
+                        <div class="priority-body">
+                            <div class="priority-title">需求评审与协同</div>
+                            <div class="priority-desc">准备需求评审会议纪要模板</div>
+                        </div>
+                    </div>
+                    <div class="priority-item p2">
+                        <span class="priority-badge p2">P2</span>
+                        <div class="priority-body">
+                            <div class="priority-title">数据指标设计</div>
+                            <div class="priority-desc">补充准确率、满意度、任务完成率、响应时间等指标</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
